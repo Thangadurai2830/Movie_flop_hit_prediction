@@ -1,0 +1,290 @@
+{% extends "base.html" %} {% load static %} {% block title %}Predict Movie
+Success | Movie Predictor{% endblock %} {% block extra_head %}
+<style>
+  .movie-form-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--hotpink);
+    letter-spacing: 1px;
+    margin-bottom: 1.4rem;
+    text-align: center;
+    text-shadow: 0 2px 12px #fb298877, 0 1px 6px var(--primary);
+  }
+  .movie-form-subtitle {
+    font-size: 1.1rem;
+    color: var(--accent);
+    text-align: center;
+    margin-bottom: 2rem;
+    font-weight: 600;
+    text-shadow: 0 1px 8px #ffcc2966;
+  }
+  .movie-form-section {
+    max-width: 600px;
+    margin: 0 auto;
+    background: var(--movie-glass);
+    padding: 2.5rem 2.2rem 2rem 2.2rem;
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    margin-bottom: 2.2rem;
+  }
+  .form-group {
+    margin-bottom: 1.5rem;
+  }
+  .movie-form label {
+    font-weight: 700;
+    color: var(--hotpink);
+    margin-bottom: 0.5rem;
+    display: block;
+    font-size: 1.07rem;
+    letter-spacing: 0.04em;
+    text-shadow: 0 0.5px 4px #fb298822;
+  }
+  .form-help-text {
+    font-size: 0.93rem;
+    color: var(--accent);
+    margin-top: 0.3rem;
+    font-style: italic;
+    text-shadow: 0 0.5px 4px #ffcc2977;
+  }
+  .movie-form input,
+  .movie-form select,
+  .movie-form textarea {
+    border: 2px solid #ffcc2912;
+    background: rgba(255, 204, 41, 0.06);
+    border-radius: 11px;
+    padding: 0.8rem 1rem;
+    font-size: 1.03rem;
+    width: 100%;
+    font-weight: 600;
+    color: var(--accent);
+    transition: all 0.3s;
+    box-shadow: 0 2px 6px #fb298822;
+  }
+  .movie-form input[type="file"] {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px dashed #cbd5e0;
+    border-radius: 11px;
+    padding: 1rem;
+    color: #4a5568;
+    font-weight: 600;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .movie-form input[type="file"]:hover {
+    border-color: var(--hotpink);
+    background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+    color: var(--hotpink);
+  }
+  .movie-form input:focus,
+  .movie-form select:focus,
+  .movie-form textarea:focus {
+    outline: none;
+    background: rgba(255, 204, 41, 0.18);
+    border-color: var(--hotpink);
+    color: var(--hotpink);
+    box-shadow: 0 4px 14px #fb298844;
+    transform: translateY(-1px) scale(1.03);
+  }
+  .movie-form input[type="file"]:focus {
+    background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%);
+    transform: translateY(-1px);
+  }
+  .movie-form-btn {
+    width: 100%;
+    background: linear-gradient(90deg, var(--hotpink) 0%, var(--accent) 100%);
+    color: var(--primary);
+    border: none;
+    padding: 1rem 1.7rem;
+    font-size: 1.14rem;
+    font-weight: 900;
+    border-radius: 14px;
+    box-shadow: 0 4px 16px #fb298844, 0 1.5px 10px #ffcc2955;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-top: 1rem;
+    letter-spacing: 0.03em;
+    text-shadow: 0 1px 5px #fff7;
+  }
+  .movie-form-btn:hover {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--hotpink) 100%);
+    transform: translateY(-2px) scale(1.045);
+    box-shadow: 0 6px 20px #fb298866, 0 1.5px 10px #ffcc2977;
+    color: #fff;
+  }
+  .prediction-info {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--hotpink) 100%);
+    color: #fff;
+    padding: 1.5rem;
+    border-radius: 15px;
+    margin-bottom: 2rem;
+    text-align: center;
+    box-shadow: 0 1px 8px #ffcc2955;
+  }
+  .prediction-features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .feature-card {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 1rem;
+    border-radius: 10px;
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 8px #fb298822;
+  }
+  .feature-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--accent);
+    text-shadow: 0 1px 8px #ffcc2966;
+  }
+  .error-messages {
+    background: linear-gradient(90deg, #fb2988 0, #121426 100%);
+    color: #fff;
+    padding: 1.1rem 1.4rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    font-weight: 800;
+    box-shadow: 0 1px 8px #fb298822;
+    font-size: 1.07rem;
+  }
+  @media (max-width: 768px) {
+    .movie-form-section {
+      margin: 0 1rem;
+      padding: 2rem 1.5rem;
+    }
+    .movie-form-title {
+      font-size: 1.8rem;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="movie-form-title">
+  <i class="fa-solid fa-crystal-ball"></i> Movie Success Prediction
+</div>
+
+<div class="movie-form-subtitle">
+  Predict whether your movie will be a box office hit or flop using advanced
+  machine learning
+</div>
+
+<div class="prediction-info">
+  <h3><i class="fa-solid fa-chart-line"></i> AI-Powered Movie Analysis</h3>
+  <p>
+    Our prediction system analyzes multiple factors including genre popularity,
+    budget optimization, and market trends to forecast your movie's success
+    probability.
+  </p>
+
+  <div class="prediction-features">
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+      <strong>AI Algorithm</strong><br />
+      <small>Ensemble Model (RF+GB+LR)</small>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-target"></i></div>
+      <strong>Accuracy Rate</strong><br />
+      <small>95%+ Success Rate</small>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon"><i class="fa-solid fa-database"></i></div>
+      <strong>Training Data</strong><br />
+      <small>3000+ Movie Records</small>
+    </div>
+  </div>
+</div>
+
+{% if form.errors %}
+<div class="error-messages">
+  <h4>
+    <i class="fa-solid fa-exclamation-triangle"></i> Please fix the following
+    errors:
+  </h4>
+  {% for field, errors in form.errors.items %} {% for error in errors %}
+  <p>{{ field|title }}: {{ error }}</p>
+  {% endfor %} {% endfor %}
+</div>
+{% endif %}
+
+<div class="movie-form-section">
+  <form method="post" enctype="multipart/form-data" class="movie-form">
+    {% csrf_token %}
+
+    <div class="form-group">
+      <label for="{{ form.name.id_for_label }}">
+        <i class="fa-solid fa-film"></i> {{ form.name.label }}
+      </label>
+      {{ form.name }} {% if form.name.help_text %}
+      <div class="form-help-text">{{ form.name.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.poster.id_for_label }}">
+        <i class="fa-solid fa-image"></i> {{ form.poster.label }}
+      </label>
+      {{ form.poster }} {% if form.poster.help_text %}
+      <div class="form-help-text">{{ form.poster.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.genre.id_for_label }}">
+        <i class="fa-solid fa-masks-theater"></i> {{ form.genre.label }}
+      </label>
+      {{ form.genre }} {% if form.genre.help_text %}
+      <div class="form-help-text">{{ form.genre.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.director.id_for_label }}">
+        <i class="fa-solid fa-user-tie"></i> {{ form.director.label }}
+      </label>
+      {{ form.director }} {% if form.director.help_text %}
+      <div class="form-help-text">{{ form.director.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.budget.id_for_label }}">
+        <i class="fa-solid fa-dollar-sign"></i> {{ form.budget.label }}
+      </label>
+      {{ form.budget }} {% if form.budget.help_text %}
+      <div class="form-help-text">{{ form.budget.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <div class="form-group">
+      <label for="{{ form.description.id_for_label }}">
+        <i class="fa-solid fa-file-text"></i> {{ form.description.label }}
+      </label>
+      {{ form.description }} {% if form.description.help_text %}
+      <div class="form-help-text">{{ form.description.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <button type="submit" class="movie-form-btn">
+      <i class="fa-solid fa-magic"></i> Predict Movie Success
+    </button>
+  </form>
+</div>
+
+<div style="text-align: center; margin-top: 2rem">
+  <a
+    href="{% url 'movie_list' %}"
+    style="
+      color: var(--hotpink);
+      font-weight: 800;
+      text-decoration: underline;
+      text-shadow: 0 1px 8px #fb298822;
+    "
+  >
+    <i class="fa-solid fa-arrow-left"></i> View All Predictions
+  </a>
+</div>
+{% endblock %}

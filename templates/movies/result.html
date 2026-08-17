@@ -1,0 +1,361 @@
+{% extends "base.html" %} {% load static %} {% block title %}Prediction Result |
+Movie Predictor{% endblock %} {% block extra_head %}
+<style>
+  .result-container {
+    max-width: 800px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+  }
+  .result-header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+  .result-title {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--hotpink);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 2px 12px #fb298877, 0 1px 6px var(--primary);
+  }
+  .result-subtitle {
+    font-size: 1.1rem;
+    color: var(--accent);
+    margin-bottom: 2rem;
+    text-shadow: 0 1px 8px #ffcc2966;
+  }
+  .prediction-card {
+    background: var(--movie-glass);
+    border-radius: 20px;
+    padding: 2rem;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+  .prediction-icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    animation: pulse 2s infinite;
+    text-shadow: 0 2px 10px #fb298822;
+  }
+  .prediction-status {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+    padding: 0.5rem 1.5rem;
+    border-radius: 15px;
+    display: inline-block;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px #ffcc2922;
+  }
+  .status-success {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--hotpink) 100%);
+    color: var(--primary);
+    text-shadow: 0 1px 8px #fff8;
+  }
+  .status-flop {
+    background: linear-gradient(135deg, #fb2988 0%, #24285d 100%);
+    color: #fff;
+    text-shadow: 0 1px 8px #fff9;
+  }
+  .probability-display {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--hotpink);
+    margin: 1rem 0;
+    text-shadow: 0 2px 10px #fb298822;
+  }
+  .movie-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+  }
+  .detail-card {
+    background: rgba(24, 30, 65, 0.88);
+    border-radius: 15px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 16px #ffcc2911;
+    color: var(--text);
+  }
+  .detail-icon {
+    font-size: 2rem;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    text-shadow: 0 1px 8px #ffcc2966;
+  }
+  .detail-label {
+    font-weight: 700;
+    color: var(--hotpink);
+    margin-bottom: 0.3rem;
+    text-shadow: 0 0.5px 4px #fb298822;
+  }
+  .detail-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: 0 1px 8px #ffcc2977;
+  }
+  .prediction-analysis {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--hotpink) 100%);
+    color: #fff;
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+    box-shadow: 0 2px 10px #ffcc2955;
+  }
+  .analysis-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    text-align: center;
+    text-shadow: 0 1px 8px #fff9;
+  }
+  .analysis-factors {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  .factor-item {
+    background: rgba(255, 255, 255, 0.11);
+    border-radius: 10px;
+    padding: 1rem;
+    text-align: center;
+    color: #fff;
+    box-shadow: 0 1px 8px #fb298822;
+    font-weight: 500;
+  }
+  .recommendations {
+    background: var(--movie-glass);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-top: 2rem;
+    border-left: 5px solid var(--accent);
+    box-shadow: 0 1px 8px #ffcc2911;
+  }
+  .recommendations h3 {
+    color: var(--hotpink);
+    margin-bottom: 1rem;
+    text-shadow: 0 1px 8px #fb298877;
+  }
+  .recommendation-list {
+    list-style: none;
+    padding: 0;
+  }
+  .recommendation-list li {
+    margin-bottom: 0.8rem;
+    padding-left: 1.5rem;
+    position: relative;
+    color: var(--text);
+    font-weight: 600;
+    text-shadow: 0 1px 8px #ffcc2966;
+  }
+  .recommendation-list li:before {
+    content: "💡";
+    position: absolute;
+    left: 0;
+  }
+  .action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+    flex-wrap: wrap;
+  }
+  .btn-action {
+    background: linear-gradient(90deg, var(--hotpink) 0%, var(--accent) 100%);
+    color: var(--primary);
+    padding: 0.8rem 1.5rem;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    box-shadow: 0 2px 10px #fb298844, 0 1.5px 10px #ffcc2955;
+    transition: all 0.3s;
+    text-shadow: 0 1px 5px #fff7;
+    border: none;
+    outline: none;
+    display: inline-block;
+  }
+  .btn-action:hover {
+    transform: translateY(-2px) scale(1.045);
+    box-shadow: 0 4px 24px #fb298866, 0 1.5px 10px #ffcc2977;
+    color: #fff;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--hotpink) 100%);
+  }
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.1);
+    }
+  }
+  @media (max-width: 768px) {
+    .result-container {
+      padding: 0 0.5rem;
+    }
+    .prediction-card {
+      padding: 1.5rem;
+    }
+    .result-title {
+      font-size: 2rem;
+    }
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="result-container">
+  <div class="result-header">
+    <h1 class="result-title">
+      <i class="fa-solid fa-chart-line"></i> Prediction Results
+    </h1>
+    <p class="result-subtitle">
+      AI-powered analysis of your movie's success potential
+    </p>
+  </div>
+
+  <div class="prediction-card">
+    <div class="prediction-icon">
+      {% if prediction and prediction.status == "Success" %}
+      <i class="fa-solid fa-trophy" style="color: var(--accent)"></i>
+      {% else %}
+      <i class="fa-solid fa-chart-line-down" style="color: #fb2988"></i>
+      {% endif %}
+    </div>
+
+    <div
+      class="prediction-status {% if prediction and prediction.status == 'Success' %}status-success{% else %}status-flop{% endif %}"
+    >
+      {% if prediction and prediction.status == "Success" %}
+      <i class="fa-solid fa-star"></i> Predicted Hit {% else %}
+      <i class="fa-solid fa-exclamation-triangle"></i> Predicted Flop {% endif
+      %}
+    </div>
+
+    <div class="probability-display">
+      {% if prediction and prediction.probability is not None %} {{
+      prediction.probability|floatformat:1 }}% {% else %} 0.0% {% endif %}
+    </div>
+
+    <p style="font-size: 1.1rem; color: var(--accent); margin-top: 1rem">
+      Success Probability
+    </p>
+  </div>
+
+  <div class="movie-details">
+    <div class="detail-card">
+      <div class="detail-icon"><i class="fa-solid fa-film"></i></div>
+      <div class="detail-label">Movie Title</div>
+      <div class="detail-value">{{ movie.name|default:"Unknown Movie" }}</div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-icon"><i class="fa-solid fa-masks-theater"></i></div>
+      <div class="detail-label">Genre</div>
+      <div class="detail-value">
+        {{ movie.genre|title|default:"Unknown Genre" }}
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-icon"><i class="fa-solid fa-dollar-sign"></i></div>
+      <div class="detail-label">Budget</div>
+      <div class="detail-value">
+        ${{ movie.budget|default:"Unknown" }} Million
+      </div>
+    </div>
+
+    <div class="detail-card">
+      <div class="detail-icon"><i class="fa-solid fa-calendar"></i></div>
+      <div class="detail-label">Release Date</div>
+      <div class="detail-value">
+        {{ movie.release_date|date:"M d, Y"|default:"Unknown Date" }}
+      </div>
+    </div>
+  </div>
+
+  <div class="prediction-analysis">
+    <h3 class="analysis-title">
+      <i class="fa-solid fa-microscope"></i> Prediction Analysis
+    </h3>
+
+    <div class="analysis-factors">
+      <div class="factor-item">
+        <strong>Genre Performance</strong><br />
+        <small
+          >{{ movie.genre|title|default:"Unknown genre" }} movies have varied
+          market performance</small
+        >
+      </div>
+
+      <div class="factor-item">
+        <strong>Budget Optimization</strong><br />
+        <small>Budget analysis based on genre standards</small>
+      </div>
+
+      <div class="factor-item">
+        <strong>Market Timing</strong><br />
+        <small>Release timing impact on success probability</small>
+      </div>
+
+      <div class="factor-item">
+        <strong>ML Confidence</strong><br />
+        <small>
+          Model confidence: {% if prediction and prediction.probability is not
+          None %} {{ prediction.probability|floatformat:0 }}% {% else %} Unknown
+          {% endif %}
+        </small>
+      </div>
+    </div>
+  </div>
+
+  <div class="recommendations">
+    <h3><i class="fa-solid fa-lightbulb"></i> Recommendations</h3>
+    <ul class="recommendation-list">
+      {% if prediction and prediction.status == "Success" %}
+      <li>
+        Your movie shows strong potential for success. Consider investing in
+        quality marketing.
+      </li>
+      <li>
+        The budget appears well-matched for the {{ movie.genre|default:"current"
+        }} genre.
+      </li>
+      <li>Focus on securing good distribution channels for maximum reach.</li>
+      <li>
+        Consider premiere timing and festival submissions for additional
+        exposure.
+      </li>
+      {% else %}
+      <li>
+        Consider revising the budget or exploring different marketing
+        strategies.
+      </li>
+      <li>
+        The {{ movie.genre|default:"current" }} genre may face market
+        challenges. Consider unique selling points.
+      </li>
+      <li>Focus on building strong word-of-mouth through early screenings.</li>
+      <li>Explore digital distribution channels and streaming platforms.</li>
+      {% endif %}
+      <li>
+        Remember: This is a predictive model. Real success depends on many
+        additional factors.
+      </li>
+    </ul>
+  </div>
+
+  <div class="action-buttons">
+    <a href="{% url 'movie_form' %}" class="btn-action">
+      <i class="fa-solid fa-plus"></i> Predict Another Movie
+    </a>
+    <a href="{% url 'movie_list' %}" class="btn-action">
+      <i class="fa-solid fa-list"></i> View All Predictions
+    </a>
+    <a href="{% url 'index' %}" class="btn-action">
+      <i class="fa-solid fa-home"></i> Back to Home
+    </a>
+  </div>
+</div>
+{% endblock %}

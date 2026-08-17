@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard | Movie Predictor{% endblock %}
+
+{% block extra_head %}
+<style>
+    .dashboard-glass {
+        max-width: 900px;
+        margin: 45px auto 30px auto;
+        padding: 2.5rem 2.1rem 2.1rem 2.1rem;
+        background: var(--movie-glass);
+        box-shadow: var(--shadow);
+        border-radius: 28px;
+        backdrop-filter: blur(var(--glass-blur));
+        border: 1px solid #ffcc2911;
+        animation: fadeInUp 1s cubic-bezier(.4,0,.2,1);
+    }
+    .dashboard-title {
+        font-size: 2.1rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        letter-spacing: 1px;
+        margin-bottom: 1.2rem;
+        text-align: center;
+        text-shadow: 0 2px 12px #fb298877, 0 1px 6px var(--primary);
+    }
+    .dashboard-welcome {
+        font-size: 1.1rem;
+        color: var(--accent);
+        text-align: center;
+        margin-bottom: 2rem;
+        font-weight: 600;
+        text-shadow: 0 1px 8px #ffcc2966;
+    }
+    .dashboard-table-container {
+        overflow-x: auto;
+        margin-bottom: 1.5rem;
+    }
+    .dashboard-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0 12px;
+        background: transparent;
+        font-size: 1.05rem;
+    }
+    .dashboard-table th, .dashboard-table td {
+        padding: 0.85rem 1rem;
+        text-align: left;
+    }
+    .dashboard-table th {
+        background: linear-gradient(90deg, var(--accent), var(--hotpink));
+        color: var(--primary);
+        font-weight: 900;
+        border-bottom: none;
+        border-radius: 10px 10px 0 0;
+        text-shadow: 0 2px 10px #fff6;
+        letter-spacing: 0.04em;
+    }
+    .dashboard-table tr {
+        box-shadow: 0 2px 12px #fb298822, 0 1.5px 10px #ffcc2955;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+    .dashboard-table td {
+        background: var(--movie-glass);
+        border-bottom: none;
+        vertical-align: middle;
+        color: var(--text);
+        font-weight: 600;
+        border-top: 2px solid transparent;
+        border-bottom: 2px solid transparent;
+        transition: background 0.22s, color 0.22s;
+    }
+    .dashboard-table tr:hover td {
+        background: linear-gradient(90deg, var(--hotpink) 0, var(--accent) 100%);
+        color: #fff;
+        transition: background 0.22s, color 0.22s;
+        text-shadow: 0 2px 10px #fb298877;
+    }
+    .badge-success {
+        background: linear-gradient(90deg, var(--accent) 0, var(--hotpink) 100%);
+        color: var(--primary);
+        font-weight: 800;
+        border-radius: 8px;
+        font-size: 0.97rem;
+        padding: 0.24rem 0.95rem;
+        display: inline-block;
+        box-shadow: 0 1px 5px #ffcc2965;
+        text-shadow: 0 1px 8px #fff8;
+    }
+    .badge-failure {
+        background: linear-gradient(90deg, var(--hotpink) 0, #24285d 100%);
+        color: #fff;
+        font-weight: 700;
+        border-radius: 8px;
+        font-size: 0.97rem;
+        padding: 0.24rem 0.95rem;
+        display: inline-block;
+        box-shadow: 0 1px 5px #fb298855;
+        text-shadow: 0 1px 8px #fff6;
+    }
+    .dashboard-empty {
+        color: var(--hotpink);
+        text-align: center;
+        margin: 2.2rem 0 1.2rem 0;
+        font-size: 1.15rem;
+        font-weight: 800;
+        letter-spacing: 0.5px;
+        text-shadow: 0 2px 10px #fb298877;
+    }
+    .dashboard-actions {
+        text-align: center;
+        margin-top: 1.9rem;
+    }
+    .btn-dashboard {
+        min-width: 170px;
+        font-size: 1.07rem;
+        margin: 0 10px;
+        border-radius: 14px;
+        background: linear-gradient(90deg, var(--hotpink) 0%, var(--accent) 100%);
+        color: var(--primary);
+        font-weight: 900;
+        box-shadow: 0 2px 10px #fb298844, 0 1.5px 10px #ffcc2955;
+        border: none;
+        transition: background 0.3s, box-shadow 0.3s, color 0.16s, transform 0.11s;
+        letter-spacing: 0.2px;
+        text-shadow: 0 1px 5px #fff7;
+        padding: 0.6rem 1.3rem;
+        display: inline-block;
+    }
+    .btn-dashboard:hover,
+    .dashboard-actions a.btn-dashboard:hover {
+        background: linear-gradient(90deg, var(--accent) 0%, var(--hotpink) 100%);
+        color: #fff;
+        transform: translateY(-2px) scale(1.045);
+        box-shadow: 0 4px 24px #fb298866, 0 1.5px 10px #ffcc2977;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-glass">
+    <div class="dashboard-title">
+        <i class="fa-solid fa-chart-line"></i> Prediction Dashboard
+    </div>
+    <div class="dashboard-welcome">
+        Welcome, <b>{{ user.username }}</b>! Here is the history of your movie predictions.<br>
+        <span style="font-size:0.97rem;color:var(--text);font-weight:400;">
+            Track your prediction outcomes and revisit past movies.
+        </span>
+    </div>
+
+    <div class="dashboard-table-container">
+        {% if predictions and predictions|length > 0 %}
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Movie Name</th>
+                    <th>Date Predicted</th>
+                    <th>Predicted Status</th>
+                    <th>Probability</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prediction in predictions %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ prediction.movie_name }}</td>
+                    <td>{{ prediction.date_predicted|date:"M d, Y H:i" }}</td>
+                    <td>
+                        {% if prediction.status == "Success" %}
+                            <span class="badge-success"><i class="fa-solid fa-star"></i> Success</span>
+                        {% else %}
+                            <span class="badge-failure"><i class="fa-solid fa-xmark"></i> Flop</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ prediction.probability|floatformat:2 }}%
+                    </td>
+                    <td>
+                        <a href="{% url 'movie_detail' prediction.movie_id %}" class="btn btn-dashboard" style="padding:0.35rem 1rem 0.35rem 1rem;font-size:0.98rem;">
+                            <i class="fa-solid fa-circle-info"></i> View
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="dashboard-empty">
+                <i class="fa-solid fa-film"></i> You haven't made any predictions yet.<br>
+                <span style="font-size:0.99rem;color:var(--accent);font-weight:500;">
+                    Start by predicting a new movie!
+                </span>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-actions">
+        <a href="{% url 'movie_form' %}" class="btn btn-dashboard">
+            <i class="fa-solid fa-plus"></i> Predict New Movie
+        </a>
+        <a href="{% url 'profile' %}" class="btn btn-dashboard" style="background:linear-gradient(90deg,var(--accent),var(--hotpink));color:#fff;">
+            <i class="fa-solid fa-user"></i> Profile
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,372 @@
+{% extends "base.html" %} 
+{% load static %} 
+{% block title %}Home | Movie Predictor{% endblock %} 
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/index.css' %}" />
+<style>
+  /* Recent Movies Table Styles */
+  .recent-movies {
+    margin-top: 2.2rem;
+  }
+  .recent-movies h3 {
+    color: var(--hotpink);
+    margin-bottom: 1.1rem;
+    font-size: 1.18rem;
+    font-weight: 800;
+    text-shadow: none;
+  }
+  .recent-movies-table-wrapper {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    margin-top: 0.7rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+    border: 1px solid #e2e8f0;
+  }
+  .recent-movies-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 1.04rem;
+    margin: 0;
+  }
+  .recent-movies-table th {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 1rem 1.1rem;
+    border: none;
+    font-size: 1.07rem;
+    text-align: left;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .recent-movies-table th:first-child {
+    border-radius: 8px 0 0 0;
+  }
+  .recent-movies-table th:last-child {
+    border-radius: 0 8px 0 0;
+  }
+  .recent-movies-table td {
+    background: #ffffff;
+    color: #2d3748;
+    font-weight: 600;
+    padding: 0.95rem 1.1rem;
+    border: none;
+    vertical-align: middle;
+    text-align: left;
+    font-size: 1.04rem;
+    box-shadow: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .recent-movies-table tbody tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+  .recent-movies-table tbody tr:hover td {
+    background: #e6f3ff;
+  }
+  .recent-movie-poster-cell {
+    width: 64px;
+    text-align: center;
+  }
+  .recent-movies-table th:nth-child(1) {
+    width: 50px;
+  }
+  .recent-movies-table th:nth-child(2) {
+    width: 64px;
+  }
+  .recent-movies-table th:nth-child(3) {
+    width: 200px;
+  }
+  .recent-movies-table th:nth-child(4) {
+    width: 120px;
+  }
+  .recent-movies-table th:nth-child(5) {
+    width: 80px;
+  }
+  .recent-movies-table th:nth-child(6) {
+    width: 120px;
+  }
+  .recent-movies-table th:nth-child(7) {
+    width: 100px;
+  }
+
+  /* Movie Poster Styles */
+  .recent-movie-poster-img,
+  .recent-movie-poster-img-default {
+    width: 44px;
+    height: 58px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    border: 2px solid #e2e8f0;
+    margin: 0 auto;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Badge Styles */
+  .recent-movie-table-badge-success,
+  .recent-movie-table-badge-flop {
+    display: inline-block;
+    padding: 0.3rem 0.8rem;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    border: none;
+    margin: 0;
+  }
+  .recent-movie-table-badge-success {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: #ffffff;
+  }
+  .recent-movie-table-badge-flop {
+    background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    color: #ffffff;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 900px) {
+    .recent-movie-table-btn {
+      font-size: 1.04rem;
+      padding: 0.67rem 0.7rem;
+      width: 98%;
+    }
+  }
+</style>
+{% endblock %} 
+
+{% block content %}
+<div class="index-hero">
+  <div class="index-hero-text">
+    {% if user.is_authenticated %}
+    <div class="index-hero-title">
+      Welcome back, {{ user.first_name|default:user.username }}!
+    </div>
+    <div class="index-hero-desc">
+      🎬 Ready to predict more movie success? Your AI-powered Movie Predictor is
+      here to help you estimate whether a movie will be a hit or a flop.
+      <span>
+        📈 Continue making smarter decisions and never miss a blockbuster again!
+      </span>
+    </div>
+    {% else %}
+    <div class="index-hero-title">Predict Movie Success, Instantly!</div>
+    <div class="index-hero-desc">
+      🎬 Unleash the power of data! Our advanced, AI-powered Movie Predictor
+      helps you estimate whether a movie will be a hit or a flop before release.
+      <span>
+        📈 Make smarter decisions, plan better, and never miss a blockbuster
+        again!
+      </span>
+    </div>
+    {% endif %}
+    <div class="index-hero-btns">
+      <a href="{% url 'movie_form' %}" class="index-hero-btn">
+        <i class="fa-solid fa-magic"></i> Predict Now
+      </a>
+      <a href="{% url 'movie_list' %}" class="index-hero-btn">
+        <i class="fa-solid fa-list"></i> Browse Movies
+      </a>
+      {% if user.is_authenticated %}
+      <a href="{% url 'profile' %}" class="index-hero-btn">
+        <i class="fa-solid fa-user"></i> My Profile
+      </a>
+      <a href="{% url 'user_dashboard' %}" class="index-hero-btn">
+        <i class="fa-solid fa-chart-line"></i> Dashboard
+      </a>
+      {% else %}
+      <a href="{% url 'login' %}" class="index-hero-btn">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </a>
+      <a href="{% url 'register' %}" class="index-hero-btn">
+        <i class="fa-solid fa-user-plus"></i> Join Free
+      </a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="index-hero-img">
+    <div class="movie-hero-placeholder">
+      <i class="fa-solid fa-film"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Dashboard Statistics -->
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-number">{{ total_movies }}</div>
+    <div class="stat-label">Movies Analyzed</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ total_predictions }}</div>
+    <div class="stat-label">Predictions Made</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ success_predictions }}</div>
+    <div class="stat-label">Success Predictions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ success_rate|floatformat:1 }}%</div>
+    <div class="stat-label">Success Rate</div>
+  </div>
+</div>
+
+<!-- Recently Analyzed Movies (Table Version, No Details Column) -->
+{% if recent_movies %}
+<div class="recent-movies">
+  <h3><i class="fa-solid fa-clock"></i> Recently Analyzed Movies</h3>
+  <div class="recent-movies-table-wrapper">
+    <table class="recent-movies-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Poster</th>
+          <th>Movie Name</th>
+          <th>Genre</th>
+          <th>Year</th>
+          <th>Prediction</th>
+          <th>Probability</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for movie in recent_movies %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td class="recent-movie-poster-cell">
+            {% if movie.poster %}
+            <img
+              src="{{ movie.poster.url }}"
+              alt="{{ movie.name }}"
+              class="recent-movie-poster-img"
+            />
+            {% else %}
+            <div class="recent-movie-poster-img-default">
+              <i class="fa-solid fa-film"></i>
+            </div>
+            {% endif %}
+          </td>
+          <td>{{ movie.name }}</td>
+          <td>{{ movie.genre|default:"—" }}</td>
+          <td>{{ movie.release_date.year }}</td>
+          <td>
+            {% if movie.prediction %}
+              {% if movie.prediction.status == 'Success' %}
+                <span class="recent-movie-table-badge-success">Success</span>
+              {% else %}
+                <span class="recent-movie-table-badge-flop">Flop</span>
+              {% endif %}
+            {% else %}
+              <span style="color: #888">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if movie.prediction %}
+              {{ movie.prediction.probability|floatformat:1 }}%
+            {% else %}
+              <span style="color: #888">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% else %}
+<div class="recent-movies">
+  <div
+    style="
+      text-align: center;
+      padding: 2rem;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+    "
+  >
+    <i
+      class="fa-solid fa-film"
+      style="font-size: 3rem; color: #cbd5e0; margin-bottom: 1rem"
+    ></i>
+    {% if user.is_authenticated %}
+    <h4 style="color: #4a5568; margin-bottom: 0.5rem">
+      No Recent Movies Yet
+    </h4>
+    <p style="color: #718096; margin-bottom: 1.5rem">
+      Welcome {{ user.first_name|default:user.username }}! Start by predicting
+      your first movie!
+    </p>
+    {% else %}
+    <h4 style="color: #4a5568; margin-bottom: 0.5rem">No Recent Movies</h4>
+    <p style="color: #718096; margin-bottom: 1.5rem">
+      Sign up to start tracking your movie predictions!
+    </p>
+    {% endif %}
+    <a href="{% url 'movie_form' %}" class="index-hero-btn">
+      <i class="fa-solid fa-magic"></i> Predict Now
+    </a>
+  </div>
+</div>
+{% endif %}
+
+<div class="features-section">
+  {% if user.is_authenticated %}
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-user-check"></i></div>
+    <div class="feature-title">Your Personalized Dashboard</div>
+    <div class="feature-desc">
+      Track your prediction history, view your success rate, and manage your
+      movie analysis data all in one place.
+    </div>
+  </div>
+  {% endif %}
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+    <div class="feature-title">AI-Powered Predictions</div>
+    <div class="feature-desc">
+      Leverage machine learning to forecast box-office success based on real
+      industry data and trends.
+    </div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
+    <div class="feature-title">Instant Results</div>
+    <div class="feature-desc">
+      Get movie hit/flop predictions in seconds – no waiting, no guesswork,
+      just actionable insights.
+    </div>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-users"></i></div>
+    <div class="feature-title">For Movie Fans & Producers</div>
+    <div class="feature-desc">
+      Whether you're a film lover or an industry pro, use our platform to make
+      better movie choices.
+    </div>
+  </div>
+  {% if not user.is_authenticated %}
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+    <div class="feature-title">Secure & Private</div>
+    <div class="feature-desc">
+      Your data and predictions are protected with modern security practices
+      and privacy in mind.
+    </div>
+  </div>
+  {% else %}
+  <div class="feature-card">
+    <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+    <div class="feature-title">Advanced Analytics</div>
+    <div class="feature-desc">
+      Access detailed analytics, export your data, and get insights into movie
+      trends and patterns.
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

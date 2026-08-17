@@ -1,0 +1,535 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Movie Details | Movie Predictor{% endblock %}
+
+{% block extra_head %}
+<style>
+    .movie-detail-header {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 1.8rem;
+        flex-wrap: wrap;
+    }
+    .movie-detail-poster {
+        min-width: 140px;
+        width: 140px;
+        height: 190px;
+        background: linear-gradient(135deg, var(--accent), var(--hotpink));
+        border-radius: 17px;
+        box-shadow: 0 4px 24px #fb298844, 0 1.5px 10px #ffcc2955;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 2.7rem;
+        font-weight: 700;
+        text-align: center;
+        border: 2px solid var(--hotpink);
+        transition: box-shadow 0.18s, border 0.18s;
+    }
+    .movie-detail-info {
+        flex: 1 1 300px;
+    }
+    .movie-title {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        margin-bottom: 0.4rem;
+        letter-spacing: 1px;
+        text-shadow: 0 2px 12px #fb298877, 0 1px 6px var(--primary);
+    }
+    .movie-meta {
+        color: var(--accent);
+        font-size: 1.12rem;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+        text-shadow: 0 1px 8px #ffcc2966;
+    }
+    .movie-attributes {
+        margin-top: 0.7rem;
+        margin-bottom: 0.7rem;
+        font-size: 1.08rem;
+        color: var(--text);
+    }
+    .movie-attributes span {
+        margin-right: 1.3rem;
+        display: inline-block;
+        font-weight: 700;
+        background: rgba(251, 41, 136, 0.10);
+        padding: 0.32rem 0.96rem;
+        border-radius: 11px;
+        margin-bottom: 0.35rem;
+        color: var(--accent);
+        text-shadow: 0 1px 8px #ffcc2977;
+    }
+    .movie-prediction {
+        margin-top: 1.1rem;
+        padding: 1.1rem 1.4rem;
+        background: var(--movie-glass);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        font-size: 1.13rem;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+    }
+    .prediction-status {
+        font-size: 1.18rem;
+        font-weight: 900;
+        padding: 0.37rem 1.25rem;
+        border-radius: 12px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        box-shadow: 0 2px 12px #fb298833;
+        letter-spacing: 0.04em;
+        text-shadow: 0 1px 8px #fff8;
+    }
+    .prediction-status-hit {
+        background: linear-gradient(90deg, var(--accent) 0%, var(--hotpink) 100%);
+        color: var(--primary);
+        text-shadow: 0 1px 8px #fff8;
+    }
+    .prediction-status-flop {
+        background: linear-gradient(90deg, var(--hotpink) 0%, #24285d 100%);
+        color: #fff;
+        text-shadow: 0 1px 8px #fff9;
+    }
+    .probability-bar {
+        margin-left: 1.2rem;
+        min-width: 180px;
+        flex: 1 1 160px;
+    }
+    .prob-bar-bg {
+        width: 100%;
+        height: 16px;
+        background: linear-gradient(90deg, var(--accent), var(--hotpink), var(--primary));
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 0.2rem;
+        box-shadow: 0 1px 6px #fb298822;
+    }
+    .prob-bar-fill {
+        height: 100%;
+        border-radius: 8px;
+        background: linear-gradient(90deg, var(--hotpink), var(--accent));
+        width: {{ prediction.probability|default:"0" }}%;
+        transition: width 0.9s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 0 9px #fb298822;
+    }
+    .prob-value {
+        font-size: 1.08rem;
+        color: var(--accent);
+        font-weight: 900;
+        text-shadow: 0 1px 7px #ffcc2977;
+    }
+    .movie-desc-section {
+        margin-top: 2rem;
+    }
+    .movie-desc-title {
+        font-size: 1.14rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        margin-bottom: 0.4rem;
+        text-shadow: 0 1px 8px #fb298877;
+    }
+    .movie-desc {
+        background: var(--movie-glass);
+        border-radius: 11px;
+        padding: 1.15rem 1.3rem;
+        color: var(--text);
+        font-size: 1.07rem;
+        font-weight: 600;
+        box-shadow: 0 1px 6px #fb298822;
+    }
+    .movie-actions {
+        margin-top: 2.3rem;
+        display: flex;
+        gap: 1.2rem;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    .btn-movie-detail {
+        min-width: 150px;
+        font-size: 1.07rem;
+        border-radius: 13px;
+        font-weight: 900;
+        padding: 0.69rem 1.7rem;
+        background: linear-gradient(90deg, var(--hotpink) 0%, var(--accent) 100%);
+        color: var(--primary);
+        box-shadow: 0 2px 10px #fb298844, 0 1.5px 10px #ffcc2955;
+        border: none;
+        cursor: pointer;
+        transition: background 0.3s, color 0.13s, box-shadow 0.2s, transform 0.1s;
+        text-shadow: 0 1px 5px #fff7;
+        display: flex;
+        align-items: center;
+        gap: 0.7em;
+    }
+    .btn-movie-detail:hover {
+        background: linear-gradient(90deg, var(--accent) 0%, var(--hotpink) 100%);
+        color: #fff;
+        box-shadow: 0 4px 16px #fb298866, 0 1.5px 10px #ffcc2977;
+        transform: translateY(-2px) scale(1.04);
+    }
+    @media (max-width: 900px) {
+        .movie-detail-header { flex-direction: column; align-items: flex-start; }
+        .movie-actions { justify-content: center; }
+        .analytics-grid { grid-template-columns: 1fr; }
+        .related-grid { grid-template-columns: 1fr; }
+    }
+    .prediction-analytics {
+        margin: 2rem 0;
+        background: var(--movie-glass);
+        border-radius: 17px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+    }
+    .analytics-title {
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-shadow: 0 1px 8px #fb298877;
+    }
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .analytics-card {
+        background: var(--background);
+        border-radius: 13px;
+        padding: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 8px #fb298822;
+        transition: transform 0.3s ease, box-shadow 0.3s;
+    }
+    .analytics-card:hover {
+        transform: translateY(-3px) scale(1.035);
+        box-shadow: 0 4px 16px #fb298866;
+    }
+    .analytics-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.3rem;
+        color: #fff;
+        box-shadow: 0 1px 8px #fb298833;
+    }
+    .analytics-icon.success { background: linear-gradient(135deg, var(--accent), var(--hotpink)); }
+    .analytics-icon.warning { background: linear-gradient(135deg, #f093fb, #f5576c); }
+    .analytics-icon.danger { background: linear-gradient(135deg, #fb2988, #24285d); }
+    .analytics-icon.info { background: linear-gradient(135deg, var(--hotpink), var(--accent)); }
+    .analytics-content {
+        flex: 1;
+    }
+    .analytics-label {
+        font-size: 0.95rem;
+        color: var(--accent);
+        margin-bottom: 0.2rem;
+        font-weight: 700;
+    }
+    .analytics-value {
+        font-size: 1.13rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        text-shadow: 0 1px 7px #fb298877;
+    }
+    .prediction-note {
+        background: linear-gradient(90deg, rgba(251,41,136, 0.11), rgba(255,204,41,0.13));
+        border-left: 5px solid var(--accent);
+        padding: 0.8rem 1rem;
+        border-radius: 10px;
+        margin-top: 1rem;
+        font-size: 1.01rem;
+        color: var(--primary);
+        font-weight: 700;
+        box-shadow: 0 1px 8px #ffcc2911;
+    }
+    .related-movies {
+        margin: 2rem 0;
+        background: var(--movie-glass);
+        border-radius: 17px;
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+    }
+    .related-title {
+        font-size: 1.3rem;
+        font-weight: 900;
+        color: var(--hotpink);
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-shadow: 0 1px 8px #fb298877;
+    }
+    .related-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 1rem;
+    }
+    .related-card {
+        background: var(--background);
+        border-radius: 13px;
+        padding: 1.2rem;
+        box-shadow: 0 2px 8px #fb298822;
+        transition: transform 0.3s ease, box-shadow 0.3s;
+    }
+    .related-card:hover {
+        transform: translateY(-3px) scale(1.035);
+        box-shadow: 0 4px 16px #fb298866;
+    }
+    .related-card h4 {
+        margin: 0 0 0.5rem 0;
+        color: var(--hotpink);
+        font-size: 1.13rem;
+        font-weight: 900;
+        text-shadow: 0 1px 8px #fb298877;
+    }
+    .related-card p {
+        margin: 0 0 0.8rem 0;
+        color: var(--accent);
+        font-size: 1rem;
+        font-weight: 700;
+    }
+    .mini-badge {
+        display: inline-block;
+        padding: 0.32rem 0.7rem;
+        border-radius: 7px;
+        font-size: 0.85rem;
+        font-weight: 800;
+        margin-bottom: 0.8rem;
+        letter-spacing: 0.02em;
+        text-shadow: 0 1px 6px #fff7;
+    }
+    .mini-badge.success {
+        background: linear-gradient(90deg, var(--accent), var(--hotpink));
+        color: var(--primary);
+    }
+    .mini-badge.flop {
+        background: linear-gradient(90deg, var(--hotpink), #24285d);
+        color: #fff;
+    }
+    .related-link {
+        display: inline-block;
+        padding: 0.44rem 0.8rem;
+        background: linear-gradient(90deg, var(--hotpink), var(--accent));
+        color: var(--primary);
+        text-decoration: none;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 800;
+        transition: all 0.3s ease;
+        letter-spacing: 0.02em;
+        box-shadow: 0 1px 5px #fb298822;
+        text-shadow: 0 1px 5px #fff7;
+    }
+    .related-link:hover {
+        background: linear-gradient(90deg, var(--accent), var(--hotpink));
+        color: #fff;
+        text-decoration: none;
+        transform: translateY(-1px) scale(1.03);
+    }
+    .model-info {
+        margin: 1.5rem 0;
+        background: linear-gradient(90deg, rgba(251,41,136, 0.11), rgba(255,204,41,0.13));
+        border-radius: 13px;
+        padding: 1rem;
+        text-align: center;
+        box-shadow: 0 1px 8px #ffcc2911;
+    }
+    .model-info-content {
+        color: var(--hotpink);
+        font-size: 1.01rem;
+        font-weight: 900;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.7rem;
+        text-shadow: 0 1px 8px #fb298877;
+    }
+    .model-info-content i {
+        font-size: 1.15rem;
+    }
+</style>
+{% endblock %}
+
+{% block movies_title %}
+Movie Details
+{% endblock %}
+
+{% block movies_content %}
+<div class="movie-detail-header">
+    <div class="movie-detail-poster">
+        {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.name }}" style="width:100%;height:100%;object-fit:cover;border-radius:16px;">
+        {% else %}
+            <i class="fa-solid fa-film"></i>
+        {% endif %}
+    </div>
+    <div class="movie-detail-info">
+        <div class="movie-title">{{ movie.name }}</div>
+        <div class="movie-meta">
+            <i class="fa-solid fa-calendar-days"></i> {{ movie.release_date|date:"M d, Y" }} &nbsp; | &nbsp;
+            <i class="fa-solid fa-video"></i> {{ movie.genre|default:"N/A" }}
+        </div>
+        <div class="movie-attributes">
+            <span><i class="fa-solid fa-user-tie"></i> Director: {{ movie.director|default:"—" }}</span>
+            <span><i class="fa-solid fa-users"></i> Cast: {{ movie.cast|default:"—" }}</span>
+            <span><i class="fa-solid fa-money-bill-wave"></i> Budget: {{ movie.budget|default:"—" }}</span>
+        </div>
+        <div class="movie-prediction">
+            {% if prediction %}
+                {% if prediction.status == "Success" %}
+                    <span class="prediction-status prediction-status-hit">
+                        <i class="fa-solid fa-star"></i> Predicted Hit
+                    </span>
+                {% else %}
+                    <span class="prediction-status prediction-status-flop">
+                        <i class="fa-solid fa-xmark"></i> Predicted Flop
+                    </span>
+                {% endif %}
+                <div class="probability-bar">
+                    <div class="prob-bar-bg">
+                        <div class="prob-bar-fill" style="width: {{ prediction.probability|default:"0" }}%;"></div>
+                    </div>
+                    <span class="prob-value">{{ prediction.probability|default:"0"|floatformat:1 }}%</span>
+                </div>
+            {% else %}
+                <span class="prediction-status" style="background: linear-gradient(90deg, #a8a8a8 0, #c0c0c0 100%); color: #333;">
+                    <i class="fa-solid fa-question"></i> No Prediction Available
+                </span>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="movie-desc-section">
+    <div class="movie-desc-title">
+        <i class="fa-solid fa-align-left"></i> Description
+    </div>
+    <div class="movie-desc">
+        {{ movie.description|linebreaksbr|default:"No description available." }}
+    </div>
+</div>
+
+{% if prediction %}
+<div class="prediction-analytics">
+    <div class="analytics-title">
+        <i class="fa-solid fa-chart-line"></i> Prediction Analytics
+    </div>
+    <div class="analytics-grid">
+        <div class="analytics-card">
+            <div class="analytics-icon success"><i class="fa-solid fa-target"></i></div>
+            <div class="analytics-content">
+                <div class="analytics-label">Success Probability</div>
+                <div class="analytics-value">{{ prediction.probability|floatformat:1 }}%</div>
+            </div>
+        </div>
+        <div class="analytics-card">
+            <div class="analytics-icon {% if prediction_confidence == 'High' %}success{% else %}warning{% endif %}">
+                <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <div class="analytics-content">
+                <div class="analytics-label">Confidence Level</div>
+                <div class="analytics-value">{{ prediction_confidence|default:"Medium" }}</div>
+            </div>
+        </div>
+        <div class="analytics-card">
+            <div class="analytics-icon {% if prediction_details.risk_level == 'Low' %}success{% elif prediction_details.risk_level == 'High' %}danger{% else %}warning{% endif %}">
+                <i class="fa-solid fa-exclamation-triangle"></i>
+            </div>
+            <div class="analytics-content">
+                <div class="analytics-label">Risk Level</div>
+                <div class="analytics-value">{{ prediction_details.risk_level|default:"Medium" }}</div>
+            </div>
+        </div>
+        <div class="analytics-card">
+            <div class="analytics-icon info"><i class="fa-solid fa-calendar"></i></div>
+            <div class="analytics-content">
+                <div class="analytics-label">Predicted On</div>
+                <div class="analytics-value">{{ prediction_date|date:"M d, Y" }}</div>
+            </div>
+        </div>
+    </div>
+    
+    {% if user_predicted_this %}
+    <div class="prediction-note">
+        <i class="fa-solid fa-info-circle"></i>
+        <strong>Your Prediction:</strong> You predicted this movie on {{ prediction_date|date:"M d, Y H:i" }}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if related_movies %}
+<div class="related-movies">
+    <div class="related-title">
+        <i class="fa-solid fa-film"></i> Similar Movies in {{ movie.genre }}
+    </div>
+    <div class="related-grid">
+        {% for related in related_movies %}
+        <div class="related-card">
+            <h4>{{ related.name }}</h4>
+            <p>{{ related.release_date.year }} • {{ related.genre }}</p>
+            {% if related.prediction %}
+                <span class="mini-badge {% if related.prediction.status == 'Success' %}success{% else %}flop{% endif %}">
+                    {{ related.prediction.status }} ({{ related.prediction.probability|floatformat:1 }}%)
+                </span>
+            {% endif %}
+            <a href="{% url 'movie_detail' related.pk %}" class="related-link">View Details</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+{% if prediction %}
+<div class="model-info">
+    <div class="model-info-content">
+        <i class="fa-solid fa-robot"></i>
+        <span><strong>Powered by Enhanced ML Model</strong> • Target Accuracy: 95%+ • Advanced Ensemble Algorithm</span>
+    </div>
+</div>
+{% endif %}
+
+<div class="movie-actions">
+    <a href="{% url 'movie_list' %}" class="btn btn-movie-detail">
+        <i class="fa-solid fa-arrow-left"></i> Back to List
+    </a>
+    {% if not prediction %}
+    <a href="{% url 'movie_form' %}" class="btn btn-movie-detail" style="background:linear-gradient(90deg,var(--secondary),var(--primary));color:#fff;">
+        <i class="fa-solid fa-magic"></i> Predict This Movie
+    </a>
+    {% else %}
+    <a href="{% url 'movie_form' %}" class="btn btn-movie-detail" style="background:linear-gradient(90deg,var(--secondary),var(--primary));color:#fff;">
+        <i class="fa-solid fa-magic"></i> Predict Another
+    </a>
+    {% endif %}
+    {% if user.is_authenticated %}
+    <a href="{% url 'user_dashboard' %}" class="btn btn-movie-detail" style="background:linear-gradient(90deg,var(--accent),var(--secondary));color:#fff;">
+        <i class="fa-solid fa-chart-line"></i> My Dashboard
+    </a>
+    {% else %}
+    <a href="{% url 'register' %}" class="btn btn-movie-detail" style="background:linear-gradient(90deg,#43e97b,#38f9d7);color:#2a3131;">
+        <i class="fa-solid fa-user-plus"></i> Join to Predict
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %} {% load static %} {% block title %}Register | Movie
+Predictor{% endblock %} {% block extra_head %}
+<style>
+  .register-glass {
+    max-width: 480px;
+    margin: 40px auto;
+    padding: 2.5rem 2rem 2rem 2rem;
+    background: var(--movie-glass);
+    box-shadow: var(--shadow);
+    border-radius: 28px;
+    backdrop-filter: blur(var(--glass-blur));
+    border: 1px solid #ffcc2911;
+    animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .register-title {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-align: center;
+    margin-bottom: 1.1rem;
+    text-shadow: 0 2px 12px #ffcc2977, 0 1px 6px var(--primary);
+  }
+  .register-form label {
+    font-weight: 700;
+    color: var(--hotpink);
+    margin-bottom: 0.25rem;
+    display: block;
+    text-shadow: 0 0.5px 4px #fb298822;
+    letter-spacing: 0.05em;
+  }
+  .register-form input,
+  .register-form select {
+    background: rgba(255, 204, 41, 0.06);
+    color: var(--accent);
+    font-weight: 600;
+    border: 1px solid #ffcc2912;
+    box-shadow: 0 1px 8px #fb298822;
+  }
+  .register-form input:focus,
+  .register-form select:focus {
+    background: rgba(255, 204, 41, 0.16);
+    color: var(--hotpink);
+    box-shadow: 0 2px 12px #fb298866;
+  }
+  .register-links {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 1rem;
+  }
+  .register-links a {
+    font-size: 0.98rem;
+    color: var(--hotpink);
+    text-decoration: none;
+    transition: color 0.2s;
+    font-weight: 700;
+    text-shadow: 0 1px 5px #fb298822;
+  }
+  .register-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-shadow: 0 2px 10px #ffcc2977;
+  }
+  .register-footer {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--accent);
+    text-shadow: 0 1px 8px #ffcc2966;
+    font-weight: 600;
+    font-size: 1.04rem;
+  }
+  .alert-danger {
+    background: linear-gradient(90deg, #fb2988 0, #121426 100%);
+    color: #fff;
+    border-left: 5px solid #fb2988;
+    border-radius: 9px;
+    margin-bottom: 1.2rem;
+    font-weight: 600;
+    box-shadow: 0 1px 8px #fb298822;
+    padding: 0.8rem 1.2rem;
+    font-size: 1.06rem;
+  }
+  .text-danger {
+    color: #fb2988;
+    font-weight: 600;
+    margin-top: 0.1rem;
+    margin-bottom: 0.3rem;
+    text-shadow: 0 1px 8px #fb298822;
+  }
+  .btn {
+    background: linear-gradient(
+      90deg,
+      var(--hotpink) 0%,
+      var(--accent) 100%
+    );
+    color: var(--primary);
+    border: none;
+    padding: 0.7rem 2.2rem;
+    font-size: 1.13rem;
+    font-weight: 700;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #fb298844, 0 1.5px 10px #ffcc2955;
+    cursor: pointer;
+    transition: background 0.3s, box-shadow 0.3s, color 0.16s, transform 0.1s;
+    letter-spacing: 0.2px;
+    text-shadow: 0 1px 5px #fff7;
+  }
+  .btn:hover {
+    background: linear-gradient(
+      90deg,
+      var(--accent) 0%,
+      var(--hotpink) 100%
+    );
+    color: #fff;
+    transform: translateY(-2px) scale(1.045);
+    box-shadow: 0 4px 24px #fb298866, 0 1.5px 10px #ffcc2977;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="register-glass">
+  <div class="register-title">
+    <i class="fa-solid fa-user-plus"></i> Register
+  </div>
+  <form method="post" class="register-form">
+    {% csrf_token %} {% if form.non_field_errors %}
+    <div class="alert alert-danger">
+      {% for error in form.non_field_errors %}
+      <div>{{ error }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div>
+      <label for="id_username">Username</label>
+      {{ form.username }} {% if form.username.errors %}
+      <div class="text-danger small">
+        {% for error in form.username.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_first_name">First Name</label>
+      {{ form.first_name }} {% if form.first_name.errors %}
+      <div class="text-danger small">
+        {% for error in form.first_name.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_last_name">Last Name</label>
+      {{ form.last_name }} {% if form.last_name.errors %}
+      <div class="text-danger small">
+        {% for error in form.last_name.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_email">Email</label>
+      {{ form.email }} {% if form.email.errors %}
+      <div class="text-danger small">
+        {% for error in form.email.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_password1">Password</label>
+      {{ form.password1 }} {% if form.password1.errors %}
+      <div class="text-danger small">
+        {% for error in form.password1.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <label for="id_password2">Confirm Password</label>
+      {{ form.password2 }} {% if form.password2.errors %}
+      <div class="text-danger small">
+        {% for error in form.password2.errors %}
+        <div>{{ error }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    <button type="submit" class="btn" style="width: 100%; margin-top: 0.4rem">
+      <i class="fa-solid fa-user-plus"></i> Create Account
+    </button>
+  </form>
+  <div class="register-links">
+    <span
+      >Already have an account?
+      <a href="{% url 'login' %}"
+        ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+      >
+    </span>
+  </div>
+  <div class="register-footer">
+    <i class="fa-solid fa-clapperboard"></i> Join <b>Movie Predictor</b> and
+    start predicting!
+  </div>
+</div>
+{% endblock %}

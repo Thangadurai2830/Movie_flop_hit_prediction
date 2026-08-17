@@ -1,0 +1,321 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Movie Predictor{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css?family=Montserrat:400,700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome for icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+    />
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <style>
+      :root {
+        --primary: #181e41;         /* Deep cinema blue */
+        --secondary: #1a223f;       /* Darker shade for contrast */
+        --accent: #ffcc29;          /* Gold - for luxury and highlight */
+        --hotpink: #fb2988;         /* Neon pink accent */
+        --movie-glass: rgba(24, 30, 65, 0.82); /* Glass background for cards */
+        --glass-bg: rgba(30, 34, 64, 0.18);    /* Navbar and card glass */
+        --glass-blur: 22px;
+        --background: #121426;      /* Dark background for full-page */
+        --text: #fdf6e3;            /* Very light text */
+        --text-muted: #b3b6c6;
+        --shadow: 0 8px 40px 0 #0002, 0 1.5px 10px #ffcc2955;
+      }
+
+      body {
+        font-family: "Montserrat", sans-serif;
+        background: radial-gradient(ellipse at 55% 0%, #24285d 0%, #181e41 50%, #121426 100%);
+        min-height: 100vh;
+        margin: 0;
+        color: var(--text);
+      }
+
+      /* Glassy Navbar */
+      .navbar {
+        background: var(--glass-bg);
+        backdrop-filter: blur(var(--glass-blur));
+        box-shadow: 0 8px 32px 0 #181e4130;
+        border-radius: 0 0 24px 24px;
+        padding: 0.8rem 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 48px;
+      }
+
+      .navbar .logo {
+        font-size: 2rem;
+        color: var(--accent);
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-shadow: 0px 2px 16px #ffcc2999, 0 1px 12px #181e41cc;
+      }
+
+      .navbar ul {
+        list-style: none;
+        display: flex;
+        gap: 2rem;
+        margin: 0;
+        padding: 0;
+      }
+
+      .navbar ul li {
+        position: relative;
+      }
+
+      .navbar ul li a {
+        text-decoration: none;
+        color: var(--text-muted);
+        font-weight: 500;
+        padding: 0.5rem 1.2rem;
+        border-radius: 12px;
+        transition: 
+          background 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+          color 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+          box-shadow 0.2s;
+      }
+
+      .navbar ul li a:hover,
+      .navbar ul li a.active {
+        background: linear-gradient(
+          90deg,
+          var(--hotpink) 0%,
+          var(--accent) 100%
+        );
+        color: var(--primary);
+        box-shadow: 0 2px 16px 0 #fb298822, 0 1.5px 10px #ffcc2955;
+        text-shadow: 0 1px 6px #fff9, 0 0 4px #ffcc2977;
+      }
+
+      /* Glassy Content Card */
+      .container-glass {
+        max-width: 1100px;
+        margin: 0 auto 32px auto;
+        padding: 2.5rem 2rem;
+        background: var(--movie-glass);
+        box-shadow: var(--shadow);
+        border-radius: 26px;
+        backdrop-filter: blur(var(--glass-blur));
+        border: 1px solid #ffcc2911;
+        margin-bottom: 48px;
+        animation: fadeInUp 1s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(50px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Buttons */
+      .btn {
+        background: linear-gradient(
+          90deg,
+          var(--hotpink) 0%,
+          var(--accent) 80%
+        );
+        color: var(--primary);
+        border: none;
+        padding: 0.7rem 2rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px #ffcc2955, 0 1px 8px #fb298844;
+        cursor: pointer;
+        transition: background 0.3s, box-shadow 0.3s, transform 0.12s;
+        letter-spacing: 0.2px;
+        text-shadow: 0 1px 5px #fff8;
+      }
+      .btn:hover {
+        background: linear-gradient(
+          90deg,
+          var(--accent) 0%,
+          var(--hotpink) 90%
+        );
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 4px 24px #fb298866, 0 1.5px 10px #ffcc2977;
+        color: #fff;
+      }
+
+      /* Form Inputs */
+      input,
+      select,
+      textarea {
+        border: none;
+        background: rgba(255, 255, 255, 0.09);
+        border-radius: 9px;
+        padding: 0.7rem 1rem;
+        font-size: 1rem;
+        margin-bottom: 1.2rem;
+        width: 100%;
+        color: var(--text);
+        transition: box-shadow 0.2s, background 0.2s;
+        box-shadow: 0 1px 8px #ffcc2922;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus {
+        outline: none;
+        background: rgba(255, 204, 41, 0.08);
+        box-shadow: 0 2px 12px #fb298866;
+        color: var(--accent);
+      }
+
+      /* Footer */
+      .footer {
+        text-align: center;
+        padding: 1.2rem 0;
+        background: var(--glass-bg);
+        backdrop-filter: blur(var(--glass-blur));
+        border-radius: 24px 24px 0 0;
+        color: var(--accent);
+        font-size: 1.04rem;
+        margin-top: 48px;
+        text-shadow: 0 1px 8px #fb298822;
+        letter-spacing: 0.1em;
+      }
+
+      /* Alert / Messages */
+      .alert {
+        padding: 1rem 1.6rem;
+        border-radius: 10px;
+        margin-bottom: 1.3rem;
+        font-weight: 600;
+        box-shadow: 0 1px 8px #fb298822;
+      }
+      .alert-danger,
+      .alert-error {
+        background: linear-gradient(90deg, #fb2988 0, #121426 100%);
+        color: #fff;
+        border-left: 5px solid #fb2988;
+      }
+      .alert-success {
+        background: linear-gradient(90deg, #ffcc29 0, #181e41 100%);
+        color: var(--primary);
+        border-left: 5px solid #ffcc29;
+      }
+      .alert-info {
+        background: linear-gradient(90deg, #657ced 0, #181e41 100%);
+        color: #fff;
+        border-left: 5px solid #657ced;
+      }
+
+      /* Responsive */
+      @media (max-width: 900px) {
+        .container-glass {
+          padding: 1.2rem 0.6rem;
+        }
+        .navbar {
+          flex-direction: column;
+          gap: 1rem;
+        }
+        .navbar ul {
+          gap: 1rem;
+        }
+      }
+    </style>
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="logo">
+        <i class="fa-solid fa-clapperboard"></i> MoviePredict
+      </div>
+      <ul>
+        <li>
+          <a
+            href="{% url 'index' %}"
+            class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}"
+            >Home</a
+          >
+        </li>
+        <li>
+          <a
+            href="{% url 'movie_form' %}"
+            class="{% if request.resolver_match.url_name == 'movie_form' %}active{% endif %}"
+            >Predict</a
+          >
+        </li>
+        <li>
+          <a
+            href="{% url 'movie_list' %}"
+            class="{% if request.resolver_match.url_name == 'movie_list' %}active{% endif %}"
+            >All Movies</a
+          >
+        </li>
+        {% if user.is_authenticated %}
+        <li>
+          <a
+            href="{% url 'profile' %}"
+            class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}"
+            ><i class="fa-solid fa-user"></i> {{ user.username }}</a
+          >
+        </li>
+        {% if user.is_staff %}
+        <li>
+          <a href="{% url 'admin:index' %}" target="_blank"
+            ><i class="fa-solid fa-cog"></i> Admin</a
+          >
+        </li>
+        {% endif %}
+        <li>
+          <a href="{% url 'logout' %}"
+            ><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a
+          >
+        </li>
+        {% else %}
+        <li>
+          <a
+            href="{% url 'login' %}"
+            class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}"
+            ><i class="fa-solid fa-right-to-bracket"></i> Login</a
+          >
+        </li>
+        <li>
+          <a
+            href="{% url 'register' %}"
+            class="{% if request.resolver_match.url_name == 'register' %}active{% endif %}"
+            ><i class="fa-solid fa-user-plus"></i> Register</a
+          >
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+      <div class="container-glass">
+        {% if messages %} {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+        {% endfor %} {% endif %} {% block content %}
+        <!-- Page-specific content goes here -->
+        {% endblock %}
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      &copy; {{ now|date:"Y" }} Movie Predictor. Made with
+      <i class="fa fa-heart" style="color: #fb2988"></i> | Developed by
+      <b>Thangadurai</b>
+    </footer>
+
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

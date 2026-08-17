@@ -1,0 +1,314 @@
+{% extends "base.html" %} 
+{% load static %} 
+{% block title %}All Movies | Movie Predictor{% endblock %} 
+{% block extra_head %}
+<style>
+  body {
+    background: #202244 !important;
+  }
+  .movie-list-title {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #ff3399;
+    letter-spacing: 1px;
+    margin-bottom: 1.2rem;
+    text-align: center;
+    text-shadow: none;
+  }
+  .movie-list-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+  }
+  .btn-movie-list {
+    background: #ffe6f1;
+    color: #ff3399;
+    border: none;
+    padding: 0.7rem 1.6rem;
+    font-size: 1.04rem;
+    font-weight: 700;
+    border-radius: 16px;
+    box-shadow: none;
+    cursor: pointer;
+    transition: background 0.15s, color 0.17s, transform 0.1s;
+    text-decoration: none;
+    display: inline-block;
+    letter-spacing: 0.01em;
+  }
+  .btn-movie-list:hover {
+    background: #ffd6f3;
+    color: #fff;
+    transform: translateY(-1px) scale(1.015);
+  }
+  .movie-list-table-container {
+    width: 100%;
+    margin-bottom: 2.5rem;
+    overflow-x: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+    border: 1px solid #e2e8f0;
+  }
+  .movie-list-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: none;
+    font-size: 1.03rem;
+    margin: 0;
+  }
+  .movie-list-table th {
+    background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+    color: #ffffff;
+    font-weight: 800;
+    padding: 1.1rem 1.1rem;
+    border-radius: 8px 8px 0 0;
+    border: none;
+    letter-spacing: 0.04em;
+    text-align: left;
+    font-size: 1.12rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  .movie-list-table tr {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s ease;
+    vertical-align: middle;
+    margin-bottom: 8px;
+  }
+  /* --- Updated section for better visibility --- */
+  .movie-list-table tbody tr:nth-child(odd) {
+    background: #ffffff !important;
+  }
+  .movie-list-table tbody tr:nth-child(even) {
+    background: #f8fafc !important;
+  }
+  .movie-list-table tbody tr:hover {
+    background: #e6f3ff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+  .movie-list-table td {
+    padding: 1.2rem 1.1rem;
+    border: none;
+    color: #2d3748;
+    font-weight: 600;
+    font-size: 1.08rem;
+    background: none;
+    vertical-align: middle;
+    text-align: left;
+    transition: all 0.2s ease;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .movie-list-table td.poster-cell {
+    text-align: center;
+    width: 80px;
+  }
+  .movie-list-table th:nth-child(1) {
+    width: 50px;
+  } /* # */
+  .movie-list-table th:nth-child(2) {
+    width: 80px;
+  } /* Poster */
+  .movie-list-table th:nth-child(3) {
+    width: 200px;
+  } /* Movie Name */
+  .movie-list-table th:nth-child(4) {
+    width: 120px;
+  } /* Release Date */
+  .movie-list-table th:nth-child(5) {
+    width: 100px;
+  } /* Genre */
+  .movie-list-table th:nth-child(6) {
+    width: 150px;
+  } /* Director */
+  .movie-list-table th:nth-child(7) {
+    width: 100px;
+  } /* Prediction */
+  .movie-list-table th:nth-child(8) {
+    width: 100px;
+  } /* Probability */
+  .movie-list-poster-img,
+  .movie-list-poster-img-default {
+    width: 58px;
+    height: 70px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #fff;
+    border: 2px solid #e2e8f0;
+    margin: 0 auto;
+  }
+  .badge-hit,
+  .badge-flop {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.4rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin: 0;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    border: none;
+  }
+  .badge-hit {
+    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+    color: #ffffff;
+  }
+  .badge-flop {
+    background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+    color: #ffffff;
+  }
+  .movie-list-empty {
+    color: #ff3399;
+    text-align: center;
+    margin: 2.2rem 0 1.2rem 0;
+    font-size: 1.13rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-shadow: none;
+  }
+  @media (max-width: 900px) {
+    .movie-list-title {
+      font-size: 1.5rem;
+    }
+    .movie-list-actions {
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.6rem;
+    }
+    .movie-list-table,
+    .movie-list-table thead,
+    .movie-list-table tbody,
+    .movie-list-table tr,
+    .movie-list-table th,
+    .movie-list-table td {
+      display: block;
+      width: 100%;
+    }
+    .movie-list-table thead {
+      display: none;
+    }
+    .movie-list-table tr {
+      margin-bottom: 1.2rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      background: #ffffff !important;
+      border-radius: 12px;
+      padding: 1rem 0.5rem 1rem 0.5rem;
+      border: 1px solid #e2e8f0;
+    }
+    .movie-list-table tr:nth-child(even) {
+      background: #f8fafc !important;
+    }
+    .movie-list-table td {
+      border: none;
+      padding: 0.5rem 0.7rem;
+      font-size: 1.07rem;
+      text-align: left;
+      position: relative;
+      background: none;
+      box-shadow: none;
+    }
+    .movie-list-table td.poster-cell {
+      text-align: left;
+      margin-bottom: 0.3rem;
+    }
+    .movie-list-poster-img,
+    .movie-list-poster-img-default {
+      width: 44px;
+      height: 56px;
+      margin-bottom: 0.5em;
+    }
+    .movie-list-table td:before {
+      content: attr(data-label);
+      font-weight: 700;
+      color: #4a5568;
+      margin-right: 0.7em;
+      display: inline-block;
+      min-width: 110px;
+      font-size: 0.97em;
+    }
+    .movie-list-table td:last-child {
+      text-align: left;
+      margin-top: 0.5em;
+    }
+  }
+</style>
+{% endblock %} 
+{% block content %}
+<div class="movie-list-title">
+  <i class="fa-solid fa-film"></i> Explore All Movies
+</div>
+
+<div class="movie-list-actions">
+  <a href="{% url 'movie_form' %}" class="btn-movie-list">
+    <i class="fa-solid fa-plus"></i> Predict New Movie
+  </a>
+</div>
+
+<div class="movie-list-table-container">
+  {% if movies and movies|length > 0 %}
+  <table class="movie-list-table">
+    <thead>
+      <tr>
+        <th>Serial No</th>
+        <th>Poster</th>
+        <th>Movie Name</th>
+        <th>Release Date</th>
+        <th>Genre</th>
+        <th>Director</th>
+        <th>Prediction</th>
+        <th>Probability</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for movie in movies %}
+      <tr>
+        <td data-label="#">{{ forloop.counter }}</td>
+        <td data-label="Poster" class="poster-cell">
+          {% if movie.poster %}
+          <img
+            src="{{ movie.poster.url }}"
+            alt="{{ movie.name }}"
+            class="movie-list-poster-img"
+          />
+          {% else %}
+          <div class="movie-list-poster-img-default">
+            <i class="fa-solid fa-film"></i>
+          </div>
+          {% endif %}
+        </td>
+        <td data-label="Movie Name">{{ movie.name }}</td>
+        <td data-label="Release Date">
+          {{ movie.release_date|date:"M d, Y" }}
+        </td>
+        <td data-label="Genre">{{ movie.genre|default:"—" }}</td>
+        <td data-label="Director">{{ movie.director|default:"—" }}</td>
+        <td data-label="Prediction">
+          {% if movie.prediction.status == "Success" %}
+          <span class="badge-hit"><i class="fa-solid fa-star"></i> Hit</span>
+          {% else %}
+          <span class="badge-flop"><i class="fa-solid fa-xmark"></i> Flop</span>
+          {% endif %}
+        </td>
+        <td data-label="Probability">
+          {{ movie.prediction.probability|default:"0"|floatformat:2 }}%
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="movie-list-empty">
+    <i class="fa-solid fa-clapperboard"></i> No movies found. Be the first to
+    predict!
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
